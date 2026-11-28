@@ -1,0 +1,14 @@
+services:
+  tgself:
+    build: ./server
+    container_name: tgself
+    restart: unless-stopped
+    # Сеть хоста: приложение видит настоящий IP клиента.
+    # Клиенты VPN (xray на этом сервере) приходят с IP самого сервера и пропускаются,
+    # остальные получают 403. Порт 8080 на хосте должен быть свободен.
+    network_mode: host
+    environment:
+      - SERVER_NAME=tgself
+      - ALLOW_FROM=auto
+    volumes:
+      - ./data:/data

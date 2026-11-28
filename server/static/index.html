@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2b6fdb">
+<title>tgself</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Вход -->
+<section id="login" class="screen hidden">
+  <form id="loginForm" class="login-card">
+    <img src="icon.svg" alt="" class="login-icon">
+    <h1 id="loginTitle">tgself</h1>
+    <p class="muted">Введите код подключения. Его можно получить на уже подключённом устройстве в настройках, а первый код — в логах сервера.</p>
+    <label>Код
+      <input id="loginCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" required>
+    </label>
+    <label>Название этого устройства
+      <input id="loginName" maxlength="60" placeholder="Например, Ноутбук" required>
+    </label>
+    <button class="btn primary" type="submit">Подключить</button>
+    <p id="loginError" class="error"></p>
+    <details class="muted small restore-hint">
+      <summary>Это устройство уже было подключено?</summary>
+      Чтобы вернуться в прежнюю сессию, создайте код восстановления: на другом своём
+      устройстве ⚙ → Устройства → значок ключа, или на сервере
+      <code>python app.py devices</code>, затем <code>python app.py restore &lt;id&gt;</code>.
+      Введите его здесь вместо кода подключения.
+    </details>
+    <button type="button" class="btn link android-only" data-action="change-server">Сменить сервер</button>
+    <a class="btn link web-only" href="tgself.apk" download>Скачать приложение для Android</a>
+  </form>
+</section>
+
+<!-- Основной экран -->
+<section id="main" class="screen hidden">
+  <aside id="sidebar">
+    <header class="bar">
+      <h2 id="serverName">tgself</h2>
+      <span id="conn" class="conn" title="Соединение"></span>
+      <button class="icon-btn admin-only" data-action="new-chat" title="Новый чат" aria-label="Новый чат">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="icon-btn" data-action="settings" title="Настройки" aria-label="Настройки">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </header>
+    <ul id="chatList" class="chat-list"></ul>
+  </aside>
+
+  <main id="chat">
+    <div id="emptyChat" class="empty">Выберите чат</div>
+    <header class="bar chat-bar hidden" id="chatBar">
+      <button class="icon-btn back" data-action="back" aria-label="Назад">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="chat-title">
+        <h2 id="chatTitle"></h2>
+        <span id="chatSub" class="muted small"></span>
+      </div>
+      <button class="icon-btn" data-action="search" title="Поиск" aria-label="Поиск">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </button>
+      <button class="icon-btn" data-action="chat-menu" title="Меню чата" aria-label="Меню чата">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>
+      </button>
+    </header>
+    <div id="messages" class="messages hidden"></div>
+    <form id="composer" class="composer hidden">
+      <button type="button" class="icon-btn" data-action="attach" title="Прикрепить файлы" aria-label="Прикрепить файлы">
+        <svg viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="Сообщение" enterkeyhint="send"></textarea>
+      <button type="submit" class="icon-btn send" title="Отправить" aria-label="Отправить">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <input type="file" id="fileInput" multiple hidden>
+    </form>
+    <div id="dropZone" class="drop-zone hidden">Отпустите, чтобы отправить</div>
+  </main>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

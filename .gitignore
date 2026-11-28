@@ -1,0 +1,6 @@
+data/
+android/build/
+android/keystore.jks
+*.apk
+!server/static/tgself.apk
+*.idsig
